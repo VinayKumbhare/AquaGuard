@@ -1,0 +1,8 @@
+{
+  "name": "AquaGuard AI",
+  "description": "Real-Time Underwater Marine Debris & Anomaly Detection Platform powered by AI and Side-Scan Sonar intelligence.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
