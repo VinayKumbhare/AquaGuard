@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Shield, LogOut } from 'lucide-react';
 import { Navbar } from './components/layout/Navbar';
 import { Sidebar } from './components/layout/Sidebar';
 import { LandingPage } from './components/landing/LandingPage';
@@ -13,6 +14,11 @@ import { ReportsView } from './components/reports/ReportsView';
 import { UsersView } from './components/users/UsersView';
 import { SettingsView } from './components/settings/SettingsView';
 import { AIStudioView } from './components/ai/AIStudioView';
+import { Bathymetry3DView } from './components/bathymetry/Bathymetry3DView';
+import { AcousticVolumetricCalculator } from './components/calculator/AcousticVolumetricCalculator';
+import { SalvageRouteOptimizer } from './components/salvage/SalvageRouteOptimizer';
+import { FleetSwarmManagement } from './components/fleet/FleetSwarmManagement';
+import { OceanDriftPredictor } from './components/drift/OceanDriftPredictor';
 import { AuthModal } from './components/auth/AuthModal';
 
 import { 
@@ -42,7 +48,7 @@ export default function App() {
   const [notifications, setNotifications] = useState<SystemNotification[]>(MOCK_NOTIFICATIONS);
   const [selectedImage, setSelectedImage] = useState<SonarImage>(MOCK_SONAR_IMAGES[0]);
 
-  // Role Switcher Handler
+  // Role Selection on Login
   const handleRoleChange = (role: UserRole) => {
     setCurrentUser(prev => ({
       ...prev,
@@ -58,6 +64,12 @@ export default function App() {
         ? 'Indian Coast Guard (ICG)'
         : 'National Institute of Oceanography (NIO)'
     }));
+  };
+
+  // Secure Logout: resets workspace to landing and opens login portal
+  const handleLogout = () => {
+    handleNavigate('landing');
+    setIsAuthModalOpen(true);
   };
 
   // Notification Mark as Read
@@ -120,19 +132,11 @@ export default function App() {
   if (currentRoute === 'landing') {
     return (
       <div className="min-h-screen bg-[#050B14] text-slate-200 flex flex-col font-sans">
-        <Navbar
-          currentUser={currentUser}
-          onRoleChange={handleRoleChange}
-          onOpenAuth={() => setIsAuthModalOpen(true)}
-          notifications={notifications}
-          onMarkAsRead={handleMarkNotificationAsRead}
-          onNavigate={handleNavigate}
-          currentRoute={currentRoute}
-        />
         <main className="flex-1">
           <LandingPage
-            onExplorePlatform={() => handleNavigate('dashboard')}
-            onDirectUpload={() => handleNavigate('upload')}
+            onEnterApp={(route) => handleNavigate(route || 'dashboard')}
+            onSelectRole={handleRoleChange}
+            onOpenAuth={() => setIsAuthModalOpen(true)}
           />
         </main>
 
@@ -155,10 +159,9 @@ export default function App() {
       {/* Top Navbar */}
       <Navbar
         currentUser={currentUser}
-        onRoleChange={handleRoleChange}
-        onOpenAuth={() => setIsAuthModalOpen(true)}
+        onLogout={handleLogout}
         notifications={notifications}
-        onMarkAsRead={handleMarkNotificationAsRead}
+        onMarkNotificationAsRead={handleMarkNotificationAsRead}
         onNavigate={handleNavigate}
         currentRoute={currentRoute}
       />
@@ -170,124 +173,183 @@ export default function App() {
           currentRoute={currentRoute}
           onNavigate={handleNavigate}
           currentUser={currentUser}
+          userRole={currentUser.role}
           activeMissionCount={missions.filter(m => m.status === 'ACTIVE').length}
           hazardAlertCount={detections.filter(d => d.riskLevel === 'CRITICAL').length}
+          onLogout={handleLogout}
         />
 
         {/* Dynamic Center Stage Content Viewport */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 max-w-7xl mx-auto w-full">
-          {currentRoute === 'dashboard' && (
-            <DashboardView
-              currentUser={currentUser}
-              missions={missions}
-              sonarImages={sonarImages}
-              detections={detections}
-              notifications={notifications}
-              liveTelemetry={MOCK_TELEMETRY}
-              onNavigate={handleNavigate}
-              onSelectImageForViewer={(img) => {
-                setSelectedImage(img);
-                handleNavigate('results');
-              }}
-            />
-          )}
+          {/* Clearance Access Guard for Restricted Admin/Role Pages */}
+          {(currentRoute === 'fleet' || currentRoute === 'users' || currentRoute === 'settings') && currentUser.role !== 'SUPER_ADMIN' ? (
+            <div className="bg-[#0A1628] border border-amber-500/30 rounded-2xl p-8 text-center max-w-xl mx-auto my-12 shadow-2xl">
+              <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400 mb-4">
+                <Shield className="w-8 h-8" />
+              </div>
+              <h2 className="text-xl font-bold text-white font-sans">Super Admin Clearance Required</h2>
+              <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                The <strong className="text-slate-200 uppercase font-mono">{currentRoute}</strong> module requires Level-3 Super Administrator authorization (Ministry of Earth Sciences Directorate).
+              </p>
+              <div className="mt-4 p-3 rounded-lg bg-[#07101E] border border-slate-800 text-[11px] font-mono text-slate-400">
+                Current Role: <span className="text-cyan-400 font-bold">{currentUser.role.replace('_', ' ')}</span> ({currentUser.organization})
+              </div>
+              <div className="mt-6 flex items-center justify-center gap-3">
+                <button
+                  onClick={() => handleNavigate('dashboard')}
+                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-colors"
+                >
+                  Return to Dashboard
+                </button>
+                <button
+                  onClick={handleLogout}
+                  className="px-5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)] flex items-center gap-1.5"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sign Out & Switch Role</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {currentRoute === 'dashboard' && (
+                <DashboardView
+                  currentUser={currentUser}
+                  missions={missions}
+                  sonarImages={sonarImages}
+                  detections={detections}
+                  notifications={notifications}
+                  liveTelemetry={MOCK_TELEMETRY}
+                  onNavigate={handleNavigate}
+                  onSelectImageForViewer={(img) => {
+                    setSelectedImage(img);
+                    handleNavigate('results');
+                  }}
+                />
+              )}
 
-          {currentRoute === 'ai-studio' && (
-            <AIStudioView
-              currentUser={currentUser}
-              missions={missions}
-              sonarImages={sonarImages}
-              detections={detections}
-              onNavigate={handleNavigate}
-            />
-          )}
+              {currentRoute === 'ai-studio' && (
+                <AIStudioView
+                  currentUser={currentUser}
+                  missions={missions}
+                  sonarImages={sonarImages}
+                  detections={detections}
+                  onNavigate={handleNavigate}
+                />
+              )}
 
-          {currentRoute === 'missions' && (
-            <MissionsView
-              missions={missions}
-              onCreateMission={handleCreateMission}
-              onNavigate={handleNavigate}
-              currentUser={currentUser}
-            />
-          )}
+              {currentRoute === 'bathymetry' && (
+                <Bathymetry3DView
+                  sonarImages={sonarImages}
+                  detections={detections}
+                  missions={missions}
+                />
+              )}
 
-          {currentRoute === 'upload' && (
-            <UploadView
-              missions={missions}
-              currentUser={currentUser}
-              onImageUploaded={handleImageUploaded}
-              onNavigate={handleNavigate}
-              initialMissionId={routeParams.missionId}
-            />
-          )}
+              {currentRoute === 'calculator' && (
+                <AcousticVolumetricCalculator />
+              )}
 
-          {currentRoute === 'results' && (
-            <DetectionResultsView
-              sonarImages={sonarImages}
-              selectedImage={selectedImage}
-              onSelectImage={setSelectedImage}
-              currentUser={currentUser}
-              onNavigate={handleNavigate}
-            />
-          )}
+              {currentRoute === 'salvage' && (
+                <SalvageRouteOptimizer />
+              )}
 
-          {currentRoute === 'map' && (
-            <MarineMapView
-              missions={missions}
-              detections={detections}
-              sonarImages={sonarImages}
-              onSelectImageForViewer={(img) => {
-                setSelectedImage(img);
-                handleNavigate('results');
-              }}
-              onNavigate={handleNavigate}
-            />
-          )}
+              {currentRoute === 'fleet' && (
+                <FleetSwarmManagement />
+              )}
 
-          {currentRoute === 'livestream' && (
-            <LiveSonarStreamView
-              liveTelemetry={MOCK_TELEMETRY}
-              sonarImages={sonarImages}
-              onSelectImageForViewer={(img) => {
-                setSelectedImage(img);
-                handleNavigate('results');
-              }}
-              onNavigate={handleNavigate}
-              currentUser={currentUser}
-            />
-          )}
+              {currentRoute === 'drift' && (
+                <OceanDriftPredictor />
+              )}
 
-          {currentRoute === 'analytics' && (
-            <AnalyticsView
-              missions={missions}
-              detections={detections}
-              currentUser={currentUser}
-              onNavigate={handleNavigate}
-            />
-          )}
+              {currentRoute === 'missions' && (
+                <MissionsView
+                  missions={missions}
+                  onCreateMission={handleCreateMission}
+                  onNavigate={handleNavigate}
+                  currentUser={currentUser}
+                />
+              )}
 
-          {currentRoute === 'reports' && (
-            <ReportsView
-              missions={missions}
-              sonarImages={sonarImages}
-              detections={detections}
-              currentUser={currentUser}
-            />
-          )}
+              {currentRoute === 'upload' && (
+                <UploadView
+                  missions={missions}
+                  currentUser={currentUser}
+                  onImageUploaded={handleImageUploaded}
+                  onNavigate={handleNavigate}
+                  initialMissionId={routeParams.missionId}
+                />
+              )}
 
-          {currentRoute === 'users' && (
-            <UsersView
-              currentUser={currentUser}
-              users={users}
-              onUpdateRole={handleUpdateRole}
-              onAddUser={handleAddUser}
-            />
-          )}
+              {currentRoute === 'results' && (
+                <DetectionResultsView
+                  sonarImages={sonarImages}
+                  selectedImage={selectedImage}
+                  onSelectImage={setSelectedImage}
+                  currentUser={currentUser}
+                  onNavigate={handleNavigate}
+                />
+              )}
 
-          {currentRoute === 'settings' && (
-            <SettingsView
-              currentUser={currentUser}
-            />
+              {currentRoute === 'map' && (
+                <MarineMapView
+                  missions={missions}
+                  detections={detections}
+                  sonarImages={sonarImages}
+                  onSelectImageForViewer={(img) => {
+                    setSelectedImage(img);
+                    handleNavigate('results');
+                  }}
+                  onNavigate={handleNavigate}
+                />
+              )}
+
+              {currentRoute === 'livestream' && (
+                <LiveSonarStreamView
+                  liveTelemetry={MOCK_TELEMETRY}
+                  sonarImages={sonarImages}
+                  onSelectImageForViewer={(img) => {
+                    setSelectedImage(img);
+                    handleNavigate('results');
+                  }}
+                  onNavigate={handleNavigate}
+                  currentUser={currentUser}
+                />
+              )}
+
+              {currentRoute === 'analytics' && (
+                <AnalyticsView
+                  missions={missions}
+                  detections={detections}
+                  currentUser={currentUser}
+                  onNavigate={handleNavigate}
+                />
+              )}
+
+              {currentRoute === 'reports' && (
+                <ReportsView
+                  missions={missions}
+                  sonarImages={sonarImages}
+                  detections={detections}
+                  currentUser={currentUser}
+                />
+              )}
+
+              {currentRoute === 'users' && (
+                <UsersView
+                  currentUser={currentUser}
+                  users={users}
+                  onUpdateRole={handleUpdateRole}
+                  onAddUser={handleAddUser}
+                />
+              )}
+
+              {currentRoute === 'settings' && (
+                <SettingsView
+                  currentUser={currentUser}
+                />
+              )}
+            </>
           )}
         </main>
       </div>

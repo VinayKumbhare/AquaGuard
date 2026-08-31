@@ -265,10 +265,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </div>
 
-        {/* Role Demo Selection Box */}
+        {/* Role Login Selection Box */}
         <div className="mt-20 max-w-3xl mx-auto bg-[#0A1628] border border-slate-800 rounded-xl p-8 text-center">
-          <h3 className="text-xl font-bold text-white tracking-tight">Select Persona to Experience Platform</h3>
-          <p className="text-xs text-slate-400 mt-1">Switch effortlessly anytime inside the application header.</p>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-mono mb-3">
+            <span>Authentication Clearance Selection</span>
+          </div>
+          <h3 className="text-xl font-bold text-white tracking-tight">Select Operational Role for Login</h3>
+          <p className="text-xs text-slate-400 mt-1">Your operational role is locked upon login for security compliance. To switch roles, you must log out.</p>
           
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <button
@@ -276,11 +279,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onSelectRole('SUPER_ADMIN');
                 onEnterApp('dashboard');
               }}
-              className="p-4 rounded-lg bg-[#07101E] hover:bg-slate-800 border border-slate-800 hover:border-cyan-500 text-left transition-all group"
+              className="p-4 rounded-lg bg-[#07101E] hover:bg-slate-800 border border-slate-800 hover:border-cyan-500 text-left transition-all group focus:outline-none"
             >
-              <span className="text-[10px] font-mono text-cyan-400 uppercase font-bold">Super Admin</span>
+              <span className="text-[10px] font-mono text-cyan-400 uppercase font-bold">Level-3 Clearance</span>
               <p className="font-bold text-white text-sm mt-1">Dr. Vinay (MoES)</p>
-              <p className="text-[11px] text-slate-400 mt-1">Full system control, AI thresholds, audit logs & all missions.</p>
+              <p className="text-[11px] text-slate-400 mt-1">Super Admin: Fleet swarm, user RBAC governance, AI thresholds & all sectors.</p>
             </button>
 
             <button
@@ -288,11 +291,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onSelectRole('ANALYST');
                 onEnterApp('dashboard');
               }}
-              className="p-4 rounded-lg bg-[#07101E] hover:bg-slate-800 border border-slate-800 hover:border-cyan-500 text-left transition-all group"
+              className="p-4 rounded-lg bg-[#07101E] hover:bg-slate-800 border border-slate-800 hover:border-green-500 text-left transition-all group focus:outline-none"
             >
-              <span className="text-[10px] font-mono text-green-400 uppercase font-bold">Analyst</span>
-              <p className="font-bold text-white text-sm mt-1">Lt. Cdr. Priya</p>
-              <p className="text-[11px] text-slate-400 mt-1">Upload sonar files, review AI detections & generate reports.</p>
+              <span className="text-[10px] font-mono text-green-400 uppercase font-bold">Level-2 Tactical</span>
+              <p className="font-bold text-white text-sm mt-1">Lt. Cdr. Priya (ICG)</p>
+              <p className="text-[11px] text-slate-400 mt-1">Analyst: Sonar YOLO ingestion, ROV salvage routing, live feeds & reports.</p>
             </button>
 
             <button
@@ -300,11 +303,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 onSelectRole('RESEARCHER');
                 onEnterApp('dashboard');
               }}
-              className="p-4 rounded-lg bg-[#07101E] hover:bg-slate-800 border border-slate-800 hover:border-cyan-500 text-left transition-all group"
+              className="p-4 rounded-lg bg-[#07101E] hover:bg-slate-800 border border-slate-800 hover:border-purple-500 text-left transition-all group focus:outline-none"
             >
-              <span className="text-[10px] font-mono text-purple-400 uppercase font-bold">Researcher</span>
+              <span className="text-[10px] font-mono text-purple-400 uppercase font-bold">Level-2 Science</span>
               <p className="font-bold text-white text-sm mt-1">Prof. Rajesh (NIO)</p>
-              <p className="text-[11px] text-slate-400 mt-1">Historical analytics, spatial maps & dataset CSV export.</p>
+              <p className="text-[11px] text-slate-400 mt-1">Researcher: 3D Bathymetry DEM, INCOIS drift modeling & volumetric physics.</p>
             </button>
           </div>
         </div>

@@ -10,27 +10,31 @@ import {
   Radio, 
   CheckCircle,
   ExternalLink,
-  Sliders,
-  Sparkles
+  Sparkles,
+  LogOut,
+  Lock,
+  Crown,
+  Target,
+  FlaskConical,
+  Shield
 } from 'lucide-react';
 import { User, UserRole, SystemNotification, LiveTelemetry } from '../../types';
 
 interface NavbarProps {
   currentUser: User;
-  onRoleChange: (role: UserRole) => void;
+  onLogout: () => void;
   notifications: SystemNotification[];
   onMarkNotificationAsRead: (id: string) => void;
   onNavigate: (route: string, params?: any) => void;
   liveTelemetry?: LiveTelemetry;
   searchQuery?: string;
   onSearchChange?: (q: string) => void;
-  onOpenAuth: () => void;
   currentRoute?: string;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   currentUser,
-  onRoleChange,
+  onLogout,
   notifications,
   onMarkNotificationAsRead,
   onNavigate,
@@ -50,7 +54,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   },
   searchQuery = '',
   onSearchChange,
-  onOpenAuth,
   currentRoute,
 }) => {
   const [showNotifMenu, setShowNotifMenu] = useState(false);
@@ -58,14 +61,23 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const unreadCount = notifications.filter(n => !n.isRead).length;
 
+  const roleTheme = currentUser.role === 'SUPER_ADMIN'
+    ? { color: 'text-cyan-400', border: 'border-cyan-500/30', bg: 'bg-cyan-500/10', icon: Crown, label: 'Level-3 Super Admin' }
+    : currentUser.role === 'ANALYST'
+    ? { color: 'text-green-400', border: 'border-green-500/30', bg: 'bg-green-500/10', icon: Target, label: 'Level-2 Tactical Analyst' }
+    : { color: 'text-purple-400', border: 'border-purple-500/30', bg: 'bg-purple-500/10', icon: FlaskConical, label: 'Level-2 Marine Researcher' };
+
+  const RoleIcon = roleTheme.icon;
+
   return (
-    <header className="h-16 border-b border-slate-800 bg-[#0A1628] flex items-center justify-between px-4 sm:px-6 shrink-0 z-40 sticky top-0">
+    <header className="h-16 border-b border-slate-800 bg-[#0A1628] flex items-center justify-between px-4 sm:px-6 shrink-0 z-40 sticky top-0 select-none">
       {/* Brand & Station Indicator */}
       <div className="flex items-center gap-3">
         <button 
           onClick={() => onNavigate('landing')}
           className="flex items-center gap-3 group text-left focus:outline-none"
           id="btn-nav-brand"
+          title="AquaGuard AI Mission Portal"
         >
           <div className="w-8 h-8 bg-cyan-500 rounded flex items-center justify-center shadow-[0_0_12px_rgba(6,182,212,0.35)] transition-transform group-hover:scale-105">
             <Waves className="w-5 h-5 text-[#050B14]" />
@@ -115,10 +127,16 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Right Controls: Search, Notifications & User */}
-      <div className="flex items-center gap-3 sm:gap-5">
+      <div className="flex items-center gap-3 sm:gap-4">
+        {/* Active Clearance Badge (Read-Only) */}
+        <div className={`hidden lg:flex items-center gap-1.5 px-3 py-1 rounded-full border ${roleTheme.border} ${roleTheme.bg} ${roleTheme.color} text-xs font-mono font-medium shadow-sm`}>
+          <RoleIcon className="w-3.5 h-3.5" />
+          <span>{currentUser.role.replace('_', ' ')}</span>
+        </div>
+
         {/* Search Bar */}
         {onSearchChange && (
-          <div className="relative hidden xl:block w-48">
+          <div className="relative hidden xl:block w-44">
             <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
             <input
               type="text"
@@ -198,7 +216,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </div>
 
-        {/* User Profile & Role Selector */}
+        {/* User Profile Menu (Fixed Session Role & Logout) */}
         <div className="relative">
           <button
             onClick={() => setShowUserMenu(!showUserMenu)}
@@ -210,57 +228,75 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <div className="hidden sm:block text-left">
               <p className="text-xs font-semibold leading-none text-white">{currentUser.name.split(' ')[0]}</p>
-              <p className="text-[9px] text-cyan-400 font-mono uppercase tracking-wider leading-tight mt-0.5">{currentUser.role.replace('_', ' ')}</p>
+              <p className={`text-[9px] font-mono uppercase tracking-wider leading-tight mt-0.5 ${roleTheme.color}`}>
+                {currentUser.role.replace('_', ' ')}
+              </p>
             </div>
             <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
           </button>
 
           {showUserMenu && (
-            <div className="absolute right-0 mt-2 w-64 bg-[#0A1628] border border-slate-800 rounded-xl shadow-2xl z-50 p-2 text-xs">
-              <div className="px-3 py-2 border-b border-slate-800 mb-2">
-                <p className="font-semibold text-white">{currentUser.name}</p>
-                <p className="text-slate-400 text-[11px] truncate font-mono">{currentUser.email}</p>
-                <p className="text-[10px] text-cyan-400 mt-0.5">{currentUser.organization}</p>
+            <div className="absolute right-0 mt-2 w-72 bg-[#0A1628] border border-slate-800 rounded-xl shadow-2xl z-50 p-2.5 text-xs">
+              {/* User Officer Info Card */}
+              <div className="p-3 bg-[#07101E] rounded-lg border border-slate-800 mb-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-bold text-cyan-400 font-mono shrink-0">
+                    {currentUser.name.slice(0, 2)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold text-white text-xs truncate">{currentUser.name}</p>
+                    <p className="text-slate-400 text-[10px] truncate font-mono">{currentUser.email}</p>
+                  </div>
+                </div>
+
+                <div className="mt-2.5 pt-2 border-t border-slate-800/80 text-[10px]">
+                  <p className="text-slate-400 truncate">{currentUser.organization}</p>
+                  <div className="mt-1.5 flex items-center justify-between font-mono">
+                    <span className="text-slate-500">Active Clearance:</span>
+                    <span className={`px-2 py-0.5 rounded font-bold ${roleTheme.bg} ${roleTheme.color} border ${roleTheme.border}`}>
+                      {currentUser.role.replace('_', ' ')}
+                    </span>
+                  </div>
+                </div>
               </div>
 
-              <div className="px-3 py-1 text-[10px] font-mono font-semibold text-slate-500 uppercase tracking-widest flex items-center gap-1">
-                <Sliders className="w-3 h-3 text-cyan-400" /> Switch Role
-              </div>
-              <div className="space-y-1 mb-2">
-                {(['SUPER_ADMIN', 'ANALYST', 'RESEARCHER'] as UserRole[]).map((r) => (
-                  <button
-                    key={r}
-                    onClick={() => {
-                      onRoleChange(r);
-                      setShowUserMenu(false);
-                    }}
-                    className={`w-full text-left px-3 py-1.5 rounded-lg flex items-center justify-between text-xs transition-colors ${
-                      currentUser.role === r
-                        ? 'bg-cyan-500/10 text-cyan-400 font-medium border border-cyan-500/20'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
-                    }`}
-                  >
-                    <span>{r.replace('_', ' ')}</span>
-                    {currentUser.role === r && <CheckCircle className="w-3.5 h-3.5 text-cyan-400" />}
-                  </button>
-                ))}
+              {/* Locked Clearance Information */}
+              <div className="px-2 py-1.5 text-[10px] text-slate-400 flex items-center gap-1.5 font-mono mb-2 bg-slate-900/50 rounded border border-slate-800/50">
+                <Lock className="w-3 h-3 text-cyan-400 shrink-0" />
+                <span>Role locked at login for security compliance</span>
               </div>
 
-              <div className="border-t border-slate-800 pt-1">
+              {/* Logout Action */}
+              <div className="border-t border-slate-800 pt-1.5">
                 <button
                   onClick={() => {
-                    onOpenAuth();
                     setShowUserMenu(false);
+                    onLogout();
                   }}
-                  className="w-full text-left px-3 py-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors flex items-center justify-between font-mono text-[11px]"
+                  className="w-full px-3 py-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors flex items-center justify-between font-medium text-xs group"
+                  id="btn-menu-logout"
                 >
-                  <span>Portal Auth Switcher</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
+                  <div className="flex items-center gap-2">
+                    <LogOut className="w-4 h-4 text-red-400 group-hover:translate-x-0.5 transition-transform" />
+                    <span>Log Out</span>
+                  </div>
+                  <span className="text-[10px] font-mono text-slate-500 group-hover:text-red-400">Exit Station</span>
                 </button>
               </div>
             </div>
           )}
         </div>
+
+        {/* 1-Click Logout Quick Button */}
+        <button
+          onClick={onLogout}
+          className="p-2 rounded-lg bg-[#07101E] hover:bg-red-500/10 border border-slate-800 hover:border-red-500/30 text-slate-400 hover:text-red-400 transition-all flex items-center gap-1.5"
+          id="btn-header-quick-logout"
+          title="Log Out of Station"
+        >
+          <LogOut className="w-4 h-4" />
+          <span className="text-xs font-mono hidden md:inline">Logout</span>
+        </button>
       </div>
     </header>
   );
