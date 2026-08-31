@@ -637,6 +637,12 @@ async function start() {
   });
 }
 
-start().catch((err) => {
-  console.error('Failed to start AquaGuard AI server:', err);
-});
+// Only start standalone HTTP server when not running in Vercel serverless environment
+if (!process.env.VERCEL) {
+  start().catch((err) => {
+    console.error('Failed to start AquaGuard AI server:', err);
+  });
+}
+
+export default app;
+export { app };

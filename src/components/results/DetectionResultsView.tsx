@@ -122,24 +122,25 @@ export const DetectionResultsView: React.FC<DetectionResultsViewProps> = ({
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0A1628] border border-slate-800 p-6 rounded-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0A1628] border border-slate-800 p-6 rounded-2xl relative overflow-hidden shadow-lg">
+        <div className="absolute top-0 right-0 w-80 h-full bg-cyan-500/5 blur-3xl pointer-events-none" />
         <div>
           <div className="flex items-center gap-2">
             <ScanSearch className="w-4 h-4 text-cyan-400" />
-            <span className="text-xs font-mono uppercase text-cyan-400 font-semibold tracking-wider">
-              Module 5 & 7 · Detection Viewer & Anomaly Analysis
+            <span className="text-xs font-mono uppercase text-cyan-400 font-bold tracking-wider">
+              Module 5 & 7 · Acoustic Anomaly Inspection Suite
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1 font-heading">
             Side-Scan Sonar Acoustic Inspection
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Interactive multi-palette viewport with automated YOLOv11 bounding boxes & Gemini AI ecological hazard assessment.
+          <p className="text-xs text-slate-400 mt-0.5 max-w-2xl font-sans">
+            Real-time multi-spectral viewport with automated YOLOv11 bounding box inference and Gemini Multimodal subsea threat assessment.
           </p>
         </div>
 
         {/* Swath Selector Dropdown */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 z-10">
           <label className="text-xs text-slate-400 font-mono">Active Swath:</label>
           <select
             value={selectedImage.id}
@@ -147,7 +148,7 @@ export const DetectionResultsView: React.FC<DetectionResultsViewProps> = ({
               const img = sonarImages.find(i => i.id === e.target.value);
               if (img) onSelectImage(img);
             }}
-            className="bg-[#07101E] border border-slate-800 rounded-md px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500 font-mono"
+            className="bg-[#07101E] border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-400 font-mono shadow-inner cursor-pointer"
           >
             {sonarImages.map(img => (
               <option key={img.id} value={img.id}>

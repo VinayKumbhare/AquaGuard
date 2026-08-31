@@ -10,8 +10,13 @@ import {
   RotateCcw, 
   Database, 
   Sparkles,
-  Bot
+  Bot,
+  Sun,
+  Moon,
+  Palette,
+  Check
 } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
 import { User } from '../../types';
 
 interface SettingsViewProps {
@@ -19,6 +24,7 @@ interface SettingsViewProps {
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({ currentUser }) => {
+  const { theme, setTheme } = useTheme();
   const [modelType, setModelType] = useState('YOLOv11-Marine-X + Gemini Vision');
   const [confidenceThreshold, setConfidenceThreshold] = useState(0.70);
   const [iouThreshold, setIouThreshold] = useState(0.45);
@@ -49,7 +55,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentUser }) => {
             System & AI Engine Parameters
           </h1>
           <p className="text-xs text-slate-400 mt-0.5">
-            Calibrate YOLOv11 neural inference thresholds, CLAHE acoustic despeckling, and Gemini vision reasoning hyperparameters.
+            Calibrate YOLOv11 neural inference thresholds, workspace appearance modes, CLAHE acoustic despeckling, and Gemini vision reasoning hyperparameters.
           </p>
         </div>
 
@@ -59,6 +65,98 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ currentUser }) => {
             <span>Parameters Synced</span>
           </div>
         )}
+      </div>
+
+      {/* Section 0: Appearance & Interface Theme */}
+      <div className="bg-[#0A1628] border border-slate-800 rounded-xl p-6 space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div className="flex items-center gap-2">
+            <Palette className="w-5 h-5 text-cyan-400" />
+            <div>
+              <h3 className="font-bold text-sm text-white">Workspace Appearance & Theme</h3>
+              <p className="text-xs text-slate-400">Toggle between deep ocean tactical night mode and high-visibility hydrographic lab light mode</p>
+            </div>
+          </div>
+          <span className="text-xs font-mono px-2.5 py-1 rounded bg-slate-800/80 border border-slate-700 text-cyan-400 uppercase font-semibold">
+            Active: {theme}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Dark Mode Card */}
+          <button
+            type="button"
+            onClick={() => setTheme('dark')}
+            className={`p-4 rounded-xl border text-left transition-all relative overflow-hidden group ${
+              theme === 'dark'
+                ? 'bg-[#07101E] border-cyan-500/80 shadow-[0_0_20px_rgba(6,182,212,0.15)] ring-1 ring-cyan-500/50'
+                : 'bg-[#07101E]/60 border-slate-800 hover:border-slate-700 opacity-70 hover:opacity-100'
+            }`}
+          >
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-cyan-400">
+                  <Moon className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm text-white">Deep Ocean Abyss (Dark)</h4>
+                  <p className="text-[11px] text-slate-400">Optimized for night-bridge & low-light control rooms</p>
+                </div>
+              </div>
+              {theme === 'dark' && (
+                <div className="w-5 h-5 rounded-full bg-cyan-500 text-slate-950 flex items-center justify-center">
+                  <Check className="w-3.5 h-3.5 stroke-[3]" />
+                </div>
+              )}
+            </div>
+
+            {/* Dark Theme Mini Preview */}
+            <div className="mt-3 p-2 rounded-lg bg-[#050B14] border border-slate-800/80 flex items-center justify-between text-[10px] font-mono">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span className="text-cyan-400">SONAR 400kHz</span>
+              </div>
+              <span className="text-slate-500">#050B14 Canvas</span>
+            </div>
+          </button>
+
+          {/* Light Mode Card */}
+          <button
+            type="button"
+            onClick={() => setTheme('light')}
+            className={`p-4 rounded-xl border text-left transition-all relative overflow-hidden group ${
+              theme === 'light'
+                ? 'bg-slate-100 border-amber-500/80 shadow-[0_0_20px_rgba(245,158,11,0.15)] ring-1 ring-amber-500/50'
+                : 'bg-[#07101E]/60 border-slate-800 hover:border-slate-700 opacity-70 hover:opacity-100'
+            }`}
+          >
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-500">
+                  <Sun className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Hydrographic Lab (Light)</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">High-contrast daytime bathymetry & report reviews</p>
+                </div>
+              </div>
+              {theme === 'light' && (
+                <div className="w-5 h-5 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center">
+                  <Check className="w-3.5 h-3.5 stroke-[3]" />
+                </div>
+              )}
+            </div>
+
+            {/* Light Theme Mini Preview */}
+            <div className="mt-3 p-2 rounded-lg bg-white border border-slate-300 flex items-center justify-between text-[10px] font-mono text-slate-800">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                <span className="text-cyan-700 font-bold">SONAR 400kHz</span>
+              </div>
+              <span className="text-slate-500">#F1F5F9 Canvas</span>
+            </div>
+          </button>
+        </div>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">

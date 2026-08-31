@@ -14,8 +14,11 @@ import {
   Search,
   CheckCircle2,
   Database,
-  ChevronRight
+  ChevronRight,
+  Sun,
+  Moon
 } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
 import { UserRole } from '../../types';
 
 interface LandingPageProps {
@@ -29,6 +32,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   onSelectRole,
   onOpenAuth,
 }) => {
+  const { theme, toggleTheme } = useTheme();
   return (
     <div className="min-h-screen bg-[#050B14] text-white selection:bg-cyan-500 selection:text-[#050B14] relative overflow-hidden">
       {/* Background Ocean Grid & Ambient Radar Visuals */}
@@ -57,6 +61,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
         <div className="flex items-center gap-3">
           <button
+            onClick={toggleTheme}
+            className="p-2 rounded-lg bg-[#07101E] hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 transition-all flex items-center gap-1.5 focus:outline-none"
+            id="btn-landing-theme-toggle"
+            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
+            aria-label="Toggle Theme Appearance"
+          >
+            {theme === 'dark' ? (
+              <Sun className="w-4 h-4 text-amber-400" />
+            ) : (
+              <Moon className="w-4 h-4 text-cyan-400" />
+            )}
+            <span className="text-xs font-mono capitalize hidden sm:inline">
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </span>
+          </button>
+
+          <button
             onClick={onOpenAuth}
             className="text-xs font-mono text-slate-300 hover:text-white px-3.5 py-2 rounded-md hover:bg-slate-800 border border-transparent hover:border-slate-700 transition-all"
           >
@@ -75,43 +96,43 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* Hero Section */}
       <main className="relative z-10 max-w-7xl mx-auto px-6 pt-12 pb-24 text-center">
         {/* Government Badge Pill */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0A1628] border border-slate-800 text-xs text-slate-300 mb-8 shadow-sm">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0A1628]/90 border border-slate-800 text-xs text-slate-300 mb-8 shadow-sm backdrop-blur-xs">
           <span className="flex h-2 w-2 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
           </span>
-          <span className="text-slate-200">Smart India Hackathon 2026</span>
+          <span className="text-slate-200 font-semibold font-sans">Smart India Hackathon 2026</span>
           <span className="text-slate-600">|</span>
-          <span className="text-cyan-400 font-medium font-mono">Problem Code: SIH26057</span>
+          <span className="text-cyan-400 font-bold font-mono">MoES Problem SIH26057</span>
         </div>
 
         {/* Hero Title */}
-        <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight max-w-4xl mx-auto leading-tight sm:leading-tight">
+        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight max-w-5xl mx-auto leading-[1.1] sm:leading-[1.1] font-heading">
           Protecting Oceans with <br className="hidden sm:block" />
-          <span className="bg-gradient-to-r from-white via-cyan-200 to-cyan-400 bg-clip-text text-transparent">
-            Real-Time AI-Powered Underwater Intelligence
+          <span className="bg-gradient-to-r from-cyan-300 via-cyan-100 to-white bg-clip-text text-transparent">
+            Real-Time AI Acoustic Intelligence
           </span>
         </h1>
 
-        <p className="mt-6 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto font-normal leading-relaxed">
-          Autonomous detection and classification of marine debris, ghost fishing nets, pipeline fractures, and underwater anomalies from Side-Scan Sonar imagery in under 5 seconds.
+        <p className="mt-6 text-base sm:text-lg text-slate-400 max-w-3xl mx-auto font-normal leading-relaxed">
+          Autonomous sub-surface classification of marine debris, ghost fishing gear, pipeline fractures, and seafloor anomalies from high-frequency Side-Scan Sonar imagery in under <strong className="text-cyan-400 font-mono">5 seconds</strong>.
         </p>
 
         {/* CTA Actions */}
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
           <button
             onClick={() => onEnterApp('upload')}
-            className="px-6 py-3.5 rounded-md bg-cyan-500 hover:bg-cyan-400 text-[#050B14] font-bold text-sm shadow-[0_0_20px_rgba(6,182,212,0.35)] transition-all flex items-center gap-2 group"
+            className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-cyan-400 hover:from-cyan-400 hover:to-cyan-300 text-[#050B14] font-extrabold text-sm shadow-[0_0_25px_rgba(6,182,212,0.4)] transition-all flex items-center gap-2 group active:scale-95"
             id="btn-landing-upload"
           >
-            <Scan className="w-4 h-4 text-[#050B14]" />
+            <Scan className="w-4 h-4 text-[#050B14] stroke-[2.5]" />
             <span>Upload Sonar & Detect</span>
-            <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </button>
 
           <button
             onClick={() => onEnterApp('dashboard')}
-            className="px-6 py-3.5 rounded-md bg-[#0A1628] hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/40 text-slate-200 hover:text-white font-bold text-sm transition-all flex items-center gap-2"
+            className="px-6 py-3.5 rounded-xl bg-[#0A1628] hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/50 text-slate-200 hover:text-white font-bold text-sm transition-all flex items-center gap-2 shadow-sm"
             id="btn-landing-demo"
           >
             <Compass className="w-4 h-4 text-cyan-400" />
@@ -120,10 +141,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           <button
             onClick={() => onEnterApp('map')}
-            className="px-6 py-3.5 rounded-md bg-[#07101E] hover:bg-[#0A1628] border border-slate-800 text-slate-300 hover:text-white font-medium text-sm transition-all flex items-center gap-2"
+            className="px-6 py-3.5 rounded-xl bg-[#07101E] hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-white font-medium text-sm transition-all flex items-center gap-2"
           >
             <MapPin className="w-4 h-4 text-cyan-400" />
-            <span>Interactive Marine Map</span>
+            <span>Interactive Marine GIS</span>
           </button>
         </div>
 

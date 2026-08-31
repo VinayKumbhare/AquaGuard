@@ -83,43 +83,44 @@ export const MissionsView: React.FC<MissionsViewProps> = ({
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0A1628] border border-slate-800 p-6 rounded-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0A1628] border border-slate-800 p-6 rounded-2xl relative overflow-hidden shadow-lg">
+        <div className="absolute top-0 right-0 w-80 h-full bg-cyan-500/5 blur-3xl pointer-events-none" />
         <div>
           <div className="flex items-center gap-2">
             <Compass className="w-4 h-4 text-cyan-400" />
-            <span className="text-xs font-mono uppercase text-cyan-400 font-semibold tracking-wider">
-              Mission Management Module · MoES SIH26057
+            <span className="text-xs font-mono uppercase text-cyan-400 font-bold tracking-wider">
+              Module 3 · MoES Acoustic Operations Grid
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-1 font-heading">
             Marine Acoustic Monitoring Missions
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Coordinate multi-frequency side-scan sonar operations and regional oceanic sweeps.
+          <p className="text-xs text-slate-400 mt-0.5 max-w-2xl font-sans">
+            Coordinate multi-frequency side-scan sonar operations, AUV survey sweeps, and national ocean debris mapping.
           </p>
         </div>
 
         <button
           onClick={() => setIsCreateModalOpen(true)}
-          className="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-[#050B14] rounded-lg font-bold text-xs transition-all shadow-[0_0_15px_rgba(6,182,212,0.25)] flex items-center gap-2 self-start sm:self-auto"
+          className="px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-cyan-400 hover:from-cyan-400 hover:to-cyan-300 text-[#050B14] rounded-xl font-bold text-xs transition-all shadow-[0_0_20px_rgba(6,182,212,0.35)] flex items-center gap-2 self-start sm:self-auto active:scale-95 z-10"
           id="btn-create-mission-modal"
         >
-          <Plus className="w-4 h-4" />
-          <span>Create New Mission</span>
+          <Plus className="w-4 h-4 stroke-[2.5]" />
+          <span>Register New Mission</span>
         </button>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#0A1628] border border-slate-800 p-3 rounded-lg">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#0A1628] border border-slate-800 p-3.5 rounded-xl shadow-sm">
         <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0 text-xs">
           {['ALL', 'ACTIVE', 'COMPLETED', 'DRAFT'].map((status) => (
             <button
               key={status}
               onClick={() => setFilterStatus(status)}
-              className={`px-3 py-1.5 rounded-md font-mono text-xs font-medium transition-colors ${
+              className={`px-3.5 py-1.5 rounded-lg font-mono text-xs font-semibold transition-all ${
                 filterStatus === status
-                  ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-xs'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 border border-transparent'
               }`}
             >
               {status}
@@ -127,14 +128,14 @@ export const MissionsView: React.FC<MissionsViewProps> = ({
           ))}
         </div>
 
-        <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+        <div className="relative w-full sm:w-72">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
           <input
             type="text"
-            placeholder="Search missions / regions..."
+            placeholder="Search missions, vessels, sectors..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-[#07101E] border border-slate-800 rounded-md pl-9 pr-3 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
+            className="w-full bg-[#07101E] border border-slate-800 rounded-lg pl-10 pr-3.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400 font-mono shadow-inner"
           />
         </div>
       </div>
@@ -144,74 +145,77 @@ export const MissionsView: React.FC<MissionsViewProps> = ({
         {filteredMissions.map((m) => (
           <div
             key={m.id}
-            className="bg-[#0A1628] border border-slate-800 hover:border-cyan-500/40 rounded-xl p-5 flex flex-col justify-between transition-all group"
+            className="hud-card bg-[#0A1628] border border-slate-800 hover:border-cyan-500/50 rounded-2xl p-5 flex flex-col justify-between transition-all group relative overflow-hidden"
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span
-                  className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border uppercase ${
+                  className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border uppercase flex items-center gap-1.5 ${
                     m.status === 'ACTIVE'
-                      ? 'bg-green-500/10 text-green-400 border-green-500/20'
+                      ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
                       : m.status === 'COMPLETED'
-                      ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20'
-                      : 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20'
+                      ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30'
+                      : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
                   }`}
                 >
-                  {m.status}
+                  {m.status === 'ACTIVE' && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                  )}
+                  <span>{m.status}</span>
                 </span>
-                <span className="text-[10px] text-slate-500 font-mono">ID: {m.id}</span>
+                <span className="text-[10px] text-slate-400 font-mono">ID: {m.id}</span>
               </div>
 
-              <h3 className="font-bold text-base text-white group-hover:text-cyan-400 transition-colors leading-snug">
+              <h3 className="font-bold text-base text-white group-hover:text-cyan-300 transition-colors leading-snug font-heading">
                 {m.missionName}
               </h3>
 
-              <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-2">
-                <MapPin className="w-3.5 h-3.5 text-cyan-400" />
-                <span>{m.locationName}</span>
+              <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-2 font-mono">
+                <MapPin className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                <span className="truncate">{m.locationName}</span>
               </div>
 
-              <p className="text-xs text-slate-400 mt-2.5 line-clamp-3 leading-relaxed">
+              <p className="text-xs text-slate-400 mt-2.5 line-clamp-3 leading-relaxed font-sans">
                 {m.description}
               </p>
 
               {/* Vessel & Equipment Details */}
               <div className="mt-4 pt-3 border-t border-slate-800 grid grid-cols-2 gap-2 text-[11px] text-slate-300">
-                <div className="flex items-center gap-1.5">
-                  <Ship className="w-3.5 h-3.5 text-slate-500" />
-                  <span className="truncate">{m.vesselName || 'RV Samudra Ratnakar'}</span>
+                <div className="flex items-center gap-1.5 bg-[#07101E] p-2 rounded-lg border border-slate-800/80">
+                  <Ship className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                  <span className="truncate font-sans font-medium">{m.vesselName || 'RV Samudra Ratnakar'}</span>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <Radio className="w-3.5 h-3.5 text-slate-500" />
-                  <span className="truncate">{m.sonarEquipment || 'EdgeTech 4200-MP'}</span>
+                <div className="flex items-center gap-1.5 bg-[#07101E] p-2 rounded-lg border border-slate-800/80">
+                  <Radio className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                  <span className="truncate font-mono">{m.sonarEquipment || 'EdgeTech 4200-MP'}</span>
                 </div>
               </div>
 
               {/* Mission Metrics Pill */}
-              <div className="mt-3 bg-[#07101E] p-2.5 rounded-lg border border-slate-800/80 flex items-center justify-between text-xs font-mono">
+              <div className="mt-3 bg-[#07101E] p-3 rounded-xl border border-slate-800/80 flex items-center justify-between text-xs font-mono shadow-inner">
                 <div>
-                  <span className="text-slate-500 block text-[10px] font-bold">IMAGES</span>
-                  <span className="text-white font-bold">{m.imageCount || 0}</span>
+                  <span className="text-slate-500 block text-[9px] font-bold uppercase tracking-wider">SWATHS</span>
+                  <span className="text-white font-bold text-sm">{m.imageCount || 0}</span>
                 </div>
                 <div className="text-center">
-                  <span className="text-slate-500 block text-[10px] font-bold">DETECTIONS</span>
-                  <span className="text-cyan-400 font-bold">{m.detectionCount || 0}</span>
+                  <span className="text-slate-500 block text-[9px] font-bold uppercase tracking-wider">DETECTIONS</span>
+                  <span className="text-cyan-400 font-bold text-sm">{m.detectionCount || 0}</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-slate-500 block text-[10px] font-bold">HAZARDS</span>
-                  <span className="text-red-400 font-bold">{m.highRiskCount || 0}</span>
+                  <span className="text-slate-500 block text-[9px] font-bold uppercase tracking-wider">HAZARDS</span>
+                  <span className="text-red-400 font-bold text-sm">{m.highRiskCount || 0}</span>
                 </div>
               </div>
             </div>
 
             {/* Bottom Actions */}
             <div className="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
-              <span className="text-[11px] text-slate-500 font-mono flex items-center gap-1">
-                <Calendar className="w-3 h-3" /> {m.startDate}
+              <span className="text-[11px] text-slate-400 font-mono flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5 text-slate-500" /> {m.startDate}
               </span>
               <button
                 onClick={() => onNavigate('upload', { missionId: m.id })}
-                className="text-cyan-400 hover:text-cyan-300 font-mono text-xs font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-all"
+                className="text-cyan-400 hover:text-cyan-300 font-mono text-xs font-bold flex items-center gap-1 group-hover:translate-x-1 transition-all"
               >
                 <span>Upload Sonar</span>
                 <ArrowRight className="w-3.5 h-3.5" />

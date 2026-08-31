@@ -20,8 +20,11 @@ import {
   Target,
   FlaskConical,
   Crown,
-  LogOut
+  LogOut,
+  Sun,
+  Moon
 } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
 import { User, UserRole } from '../../types';
 
 interface SidebarProps {
@@ -43,6 +46,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   hazardAlertCount = 2,
   onLogout,
 }) => {
+  const { theme, toggleTheme } = useTheme();
   const allNavItems = [
     // Core
     {
@@ -230,21 +234,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   key={item.id}
                   onClick={() => onNavigate(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors text-left ${
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all text-left group relative ${
                     isActive
-                      ? 'bg-cyan-500/15 text-cyan-300 border-l-2 border-cyan-400 font-semibold'
-                      : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-200'
+                      ? 'bg-gradient-to-r from-cyan-500/15 to-transparent text-cyan-300 border-l-2 border-cyan-400 font-bold shadow-xs'
+                      : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-100 hover:translate-x-0.5'
                   }`}
                   id={`nav-link-${item.id}`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-cyan-400' : 'text-slate-400'}`} />
+                    <Icon className={`w-4 h-4 shrink-0 transition-colors ${isActive ? 'text-cyan-400' : 'text-slate-400 group-hover:text-cyan-400'}`} />
                     <span className="truncate">{item.label}</span>
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0 ml-1.5">
                     {item.badge && (
-                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-900/90 text-cyan-400 border border-cyan-500/20">
+                      <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded-full border transition-colors ${
+                        isActive
+                          ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+                          : 'bg-slate-900/90 text-slate-400 border-slate-800 group-hover:border-slate-700'
+                      }`}>
                         {item.badge}
                       </span>
                     )}
@@ -282,6 +290,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="mt-2.5 w-full py-1 text-center bg-slate-800 hover:bg-slate-700 text-cyan-400 hover:text-cyan-300 font-mono text-[10px] rounded border border-slate-700 transition-colors uppercase tracking-wider font-semibold"
           >
             Inspect Sector Swath
+          </button>
+        </div>
+
+        {/* Appearance Mode Quick Toggle */}
+        <div className="flex items-center justify-between p-2 rounded-lg bg-slate-900/60 border border-slate-800/80 text-xs font-mono">
+          <div className="flex items-center gap-1.5 text-slate-400">
+            {theme === 'dark' ? (
+              <Moon className="w-3.5 h-3.5 text-cyan-400" />
+            ) : (
+              <Sun className="w-3.5 h-3.5 text-amber-500" />
+            )}
+            <span className="text-[11px] capitalize">{theme} Mode</span>
+          </div>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-400 hover:text-cyan-300 border border-slate-700 transition-colors"
+            id="btn-sidebar-theme-toggle"
+          >
+            Switch to {theme === 'dark' ? 'Light' : 'Dark'}
           </button>
         </div>
 

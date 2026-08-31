@@ -16,8 +16,11 @@ import {
   Crown,
   Target,
   FlaskConical,
-  Shield
+  Shield,
+  Sun,
+  Moon
 } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
 import { User, UserRole, SystemNotification, LiveTelemetry } from '../../types';
 
 interface NavbarProps {
@@ -56,6 +59,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSearchChange,
   currentRoute,
 }) => {
+  const { theme, toggleTheme } = useTheme();
   const [showNotifMenu, setShowNotifMenu] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
 
@@ -70,7 +74,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const RoleIcon = roleTheme.icon;
 
   return (
-    <header className="h-16 border-b border-slate-800 bg-[#0A1628] flex items-center justify-between px-4 sm:px-6 shrink-0 z-40 sticky top-0 select-none">
+    <header className="h-16 border-b border-slate-800 bg-[#0A1628]/95 backdrop-blur-md flex items-center justify-between px-4 sm:px-6 shrink-0 z-40 sticky top-0 select-none shadow-sm">
       {/* Brand & Station Indicator */}
       <div className="flex items-center gap-3">
         <button 
@@ -79,22 +83,23 @@ export const Navbar: React.FC<NavbarProps> = ({
           id="btn-nav-brand"
           title="AquaGuard AI Mission Portal"
         >
-          <div className="w-8 h-8 bg-cyan-500 rounded flex items-center justify-center shadow-[0_0_12px_rgba(6,182,212,0.35)] transition-transform group-hover:scale-105">
-            <Waves className="w-5 h-5 text-[#050B14]" />
+          <div className="w-8 h-8 bg-gradient-to-br from-cyan-400 to-cyan-600 rounded-lg flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.4)] transition-transform group-hover:scale-105">
+            <Waves className="w-5 h-5 text-[#050B14] stroke-[2.5]" />
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-lg font-bold tracking-tight text-white uppercase font-sans">
+            <span className="text-lg font-extrabold tracking-tight text-white uppercase font-heading">
               AquaGuard <span className="text-cyan-400">AI</span>
             </span>
           </div>
         </button>
-        <span className="hidden sm:inline-flex ml-2 px-2 py-0.5 rounded text-[10px] font-bold bg-green-500/10 text-green-400 border border-green-500/20 uppercase tracking-wide">
-          Live: Station 04 · MoES
-        </span>
+        <div className="hidden sm:inline-flex items-center gap-1.5 ml-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-green-500/10 text-green-400 border border-green-500/30 uppercase tracking-wider font-mono">
+          <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span>
+          <span>Station 04 · MoES</span>
+        </div>
       </div>
 
       {/* Center: Live Telemetry Telemetry Pill */}
-      <div className="hidden md:flex items-center gap-4 bg-[#07101E] border border-slate-800 px-4 py-1.5 rounded-lg text-xs">
+      <div className="hidden md:flex items-center gap-3.5 bg-[#07101E]/90 border border-slate-800 px-3.5 py-1.5 rounded-xl text-xs shadow-inner">
         <div className="flex items-center gap-2">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
@@ -105,24 +110,24 @@ export const Navbar: React.FC<NavbarProps> = ({
         <span className="text-slate-700">|</span>
         <button
           onClick={() => onNavigate('ai-studio')}
-          className="flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 font-mono text-xs font-semibold px-2 py-0.5 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 rounded transition-all"
+          className="flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 font-mono text-xs font-semibold px-2.5 py-0.5 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 rounded-lg transition-all shadow-sm"
         >
-          <Sparkles className="w-3 h-3 text-cyan-400 animate-pulse" />
+          <Sparkles className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
           <span>AI Intelligence Studio</span>
         </button>
         <span className="text-slate-700">|</span>
-        <div className="flex flex-col items-start leading-tight">
-          <span className="text-[9px] text-slate-500 uppercase tracking-widest font-mono">Depth</span>
-          <span className="text-xs font-mono text-slate-200">{liveTelemetry.depthM}m</span>
+        <div className="flex items-center gap-2 font-mono">
+          <span className="text-[10px] text-slate-400 uppercase tracking-widest font-mono">Depth</span>
+          <span className="text-xs font-bold text-slate-200">{liveTelemetry.depthM}m</span>
         </div>
         <span className="text-slate-700">|</span>
         <button 
           onClick={() => onNavigate('livestream')}
-          className="text-cyan-400 hover:text-cyan-300 font-mono text-xs flex items-center gap-1.5 transition-colors"
+          className="text-cyan-400 hover:text-cyan-300 font-mono text-xs flex items-center gap-1.5 transition-colors px-2 py-0.5 rounded-lg hover:bg-cyan-500/10"
           title="Open Real-Time Sonar Feed"
         >
-          <Radio className="w-3 h-3 animate-pulse text-cyan-400" />
-          <span>Feed</span>
+          <Radio className="w-3.5 h-3.5 animate-pulse text-cyan-400" />
+          <span>Live Feed</span>
         </button>
       </div>
 
@@ -266,6 +271,38 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span>Role locked at login for security compliance</span>
               </div>
 
+              {/* Appearance Mode Section in User Menu */}
+              <div className="px-1 py-2 border-t border-slate-800/80 mb-2">
+                <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1.5 px-1">
+                  <span>Appearance</span>
+                  <span className="text-cyan-400 uppercase font-bold">{theme} Mode</span>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 bg-[#07101E] p-1 rounded-lg border border-slate-800">
+                  <button
+                    onClick={() => theme !== 'dark' && toggleTheme()}
+                    className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded text-xs font-mono transition-all ${
+                      theme === 'dark'
+                        ? 'bg-slate-800 text-cyan-400 border border-cyan-500/30 shadow-sm font-semibold'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    <Moon className="w-3.5 h-3.5" />
+                    <span>Dark</span>
+                  </button>
+                  <button
+                    onClick={() => theme !== 'light' && toggleTheme()}
+                    className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded text-xs font-mono transition-all ${
+                      theme === 'light'
+                        ? 'bg-slate-800 text-amber-400 border border-amber-500/30 shadow-sm font-semibold'
+                        : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    <Sun className="w-3.5 h-3.5" />
+                    <span>Light</span>
+                  </button>
+                </div>
+              </div>
+
               {/* Logout Action */}
               <div className="border-t border-slate-800 pt-1.5">
                 <button
@@ -286,6 +323,24 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           )}
         </div>
+
+        {/* Appearance Mode Toggle Quick Button */}
+        <button
+          onClick={toggleTheme}
+          className="p-2 rounded-lg bg-[#07101E] hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-400 transition-all flex items-center gap-1.5 focus:outline-none"
+          id="btn-header-theme-toggle"
+          title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Appearance`}
+          aria-label="Toggle Theme Appearance"
+        >
+          {theme === 'dark' ? (
+            <Sun className="w-4 h-4 text-amber-400" />
+          ) : (
+            <Moon className="w-4 h-4 text-cyan-600" />
+          )}
+          <span className="text-xs font-mono hidden md:inline capitalize">
+            {theme === 'dark' ? 'Light' : 'Dark'}
+          </span>
+        </button>
 
         {/* 1-Click Logout Quick Button */}
         <button
